@@ -23,7 +23,7 @@
  * ----------------------------------------------------------------------------
  */
 
-#ifdef __HAIKU__
+#if defined(__HAIKU__) || defined(__VITRUVIAN__)
 #include "haiku_integration.h"
 #endif
 #include "guitarix.h"       // NOLINT

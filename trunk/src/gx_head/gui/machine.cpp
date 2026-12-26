@@ -40,8 +40,10 @@
 #include <malloc.h>
 
 void set_memory_allocation() {
+#ifndef __VITRUVIAN__   // no memory lock limit is raised there: it only fails, with an error box at every start
     if (mlockall(MCL_CURRENT | MCL_FUTURE))
         gx_print_error("system init", "mlockall failed:");
+#endif
 #if defined(M_TRIM_THRESHOLD) && defined(M_MMAP_MAX)
     mallopt(M_TRIM_THRESHOLD, -1);
     mallopt(M_MMAP_MAX, 0);

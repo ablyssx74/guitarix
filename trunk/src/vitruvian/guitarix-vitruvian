@@ -1,0 +1,34 @@
+#!/bin/sh
+# Guitarix on V\OS. Its GTK window is drawn by HaiWay (Vitruvian's Wayland window server): Guitarix gets one of its own, a copy
+# of haiway-server named "Guitarix", which is what the Deskbar lists.
+#
+# Usage:  guitarix-vitruvian [Guitarix options]      (guitarix-vitruvian --help lists them)
+# Environment:  GUITARIX_FRAMES=256         audio block size, a power of two from 64 to 4096; PipeWire runs at this size meanwhile
+#               GUITARIX_INPUT_CHANNEL=2    the guitar is on the right channel of the input
+#               GX_HAIKU_MIDI=off           connect no MIDI controller by itself
+#               GX_HAIKU_STATS=1            print the audio statistics once a second
+#               HAIWAY_SERVER=path          another haiway-server (for trying a build)
+program=/usr/lib/guitarix-vitruvian/bin/guitarix
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/guitarix-vitruvian
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+case "${1:-}" in
+--help*|-h|--version|-v) exec "$program" "$@" ;;
+esac
+
+server=${HAIWAY_SERVER:-/usr/lib/haiway/haiway-server}
+[ -x "$server" ] || server=/usr/lib/vos-wine/haiway-server
+[ -x "$server" ] || exec alert --stop "Guitarix needs HaiWay to show its window. Install the haiway package." "OK"
+
+mkdir -p "$cache" || exit 1
+if ! cmp -s "$server" "$cache/Guitarix"; then
+	cp "$server" "$cache/Guitarix.new" && mv -f "$cache/Guitarix.new" "$cache/Guitarix" || exit 1
+fi
+if [ -f /usr/share/guitarix-vitruvian/guitarix.hvif ]; then
+	addattr -c VICN -f /usr/share/guitarix-vitruvian/guitarix.hvif BEOS:ICON "$cache/Guitarix" >/dev/null 2>&1
+	addattr -t mime BEOS:TYPE application/x-vnd.Be-elfexecutable "$cache/Guitarix" >/dev/null 2>&1
+fi
+
+# the desktop draws the window frame (title bar and buttons), as for the other programs
+export GDK_BACKEND=wayland GTK_CSD=0
+exec "$cache/Guitarix" "$program" "$@"

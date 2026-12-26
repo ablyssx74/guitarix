@@ -22,7 +22,7 @@
  * ----------------------------------------------------------------------------
  */
 
-#ifdef __HAIKU__
+#if defined(__HAIKU__) || defined(__VITRUVIAN__)
 #include "haiku_integration.h"
 #endif
 #include <guitarix.h>
@@ -1496,7 +1496,7 @@ void MainWindow::set_latency() {
 }
 
 void MainWindow::show_forum_help() {
-#ifdef __HAIKU__
+#if defined(__HAIKU__) || defined(__VITRUVIAN__)
     if (GxHaikuOpenUrl("https://www.reddit.com/r/Guitarix/"))
         return;
 #endif
@@ -1525,7 +1525,7 @@ void MainWindow::gx_show_help() {
 }
 
 void MainWindow::show_tonehunt() {
-#ifdef __HAIKU__
+#if defined(__HAIKU__) || defined(__VITRUVIAN__)
     if (GxHaikuOpenUrl("https://tonehunt.org/models?tags%5B0%5D=nam"))
         return;
 #endif
@@ -1554,7 +1554,7 @@ void MainWindow::gx_show_tonehunt() {
 }
 
 void MainWindow::show_rtneural() {
-#ifdef __HAIKU__
+#if defined(__HAIKU__) || defined(__VITRUVIAN__)
     if (GxHaikuOpenUrl("https://tonehunt.org/models?tags%5B0%5D=aida-x"))
         return;
 #endif
@@ -2667,7 +2667,7 @@ MainWindow::MainWindow(gx_engine::GxMachineBase& machine_, gx_system::CmdlineOpt
 
     uimanager.set_accelerators_from_menu();
     bool no_jack = !machine.get_jack();
-#ifdef __HAIKU__
+#if defined(__HAIKU__) || defined(__VITRUVIAN__)
     no_jack = true;     // no JACK on Haiku: the Media Kit is used and these menu entries have nothing to control
     uimanager.find_item("JackStartup")->set_visible(false);
 #endif

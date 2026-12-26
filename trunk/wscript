@@ -39,6 +39,8 @@ or use --install-roboto-font to install the included roboto font."""
 ################################################################
 
 def options(opt):
+    opt.add_option('--vitruvian', action='store_true', default=False,
+                   help='build for Vitruvian (V\\OS): no JACK, audio through the media2 kit, MIDI through ALSA')
 
     def add_enable_option (option, desc, group=None, disable=False):
         if group == None:
@@ -258,6 +260,8 @@ def configure(conf):
     conf.env['IS_SUN'] = platform == 'sunos'
     conf.env['IS_MSWIN'] = platform == 'win32'
     conf.env['IS_HAIKU'] = platform.startswith('haiku')
+    # Vitruvian (V\\OS): Linux underneath, with the Be API; it takes the Haiku port's way around JACK
+    conf.env['IS_VOS'] = bool(opt.vitruvian)
 
     if conf.env['IS_LINUX']:
         conf.define ('IS_LINUX', platform )
@@ -349,6 +353,13 @@ def configure(conf):
         # lrdf.h includes <raptor.h>, which lives in the raptor2 headers folder
         conf.env.append_value('CXXFLAGS', conf.cmd_and_log(['pkg-config', '--cflags', 'raptor2']).split())
         conf.env.append_value('CXXFLAGS', ['-include', os.path.join(conf.path.abspath(), 'src', 'haiku', 'haiku_compat.h')])
+    elif opt.standalone and conf.env['IS_VOS']:
+        # the stub headers in src/haiku/jack and src/haiku/haiku_jack.cpp, with media2 for audio and ALSA for MIDI
+        conf.env['INCLUDES_JACK'] = [os.path.join(conf.path.abspath(), 'src', 'haiku')]
+        conf.env['LIB_JACK'] = ['media2', 'be', 'asound']
+        flags = conf.cmd_and_log(['pkg-config', '--cflags', 'vos', 'raptor2']).split()
+        conf.env.append_value('CXXFLAGS', flags + ['-D__VITRUVIAN__'])
+        conf.env.append_value('LINKFLAGS', conf.cmd_and_log(['pkg-config', '--libs', 'vos']).split())
     elif opt.standalone:
         try:
             conf.check_cfg(package='jack', args=['--cflags','--libs','jack >= 0.116.2','jack <= 1.8.0'], uselib_store='JACK', msg="Checking for 'jackd1'", mandatory=1)

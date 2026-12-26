@@ -11,8 +11,10 @@
 #ifndef GX_HAIKU_AUDIO_H
 #define GX_HAIKU_AUDIO_H
 
-#include <MediaDefs.h>
-#include <MediaNode.h>
+#ifndef __VITRUVIAN__
+#	include <MediaDefs.h>
+#	include <MediaNode.h>
+#endif
 #include <SupportDefs.h>
 #include <stdint.h>
 #include <string>
@@ -40,6 +42,11 @@ struct GxHaikuAudioStats {
 	double		estimatedLatencyMs;	// our own buffering only (input ring + one output buffer); the driver adds more
 };
 
+
+#ifdef __VITRUVIAN__
+// V\OS has no BBufferConsumer or BSoundPlayer node graph of Haiku's kind: the same class on the media2 kit
+#	include "gx_vos_audio.h"
+#else
 
 class GxHaikuAudio {
 public:
@@ -99,6 +106,8 @@ private:
 			int32			fFillMin, fFillMax;
 			double			fPeriodSum, fPeriodMax, fLoad, fFillSum;
 };
+
+#endif	// !__VITRUVIAN__
 
 
 #endif	// GX_HAIKU_AUDIO_H

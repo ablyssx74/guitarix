@@ -1232,6 +1232,7 @@ void GxSettings::check_settings_dir(gx_system::CmdlineOptions& opt, bool *need_n
                 boost::format(_("can't create '%1%' in directory '%2%'"))
                 % bank_list % opt.get_preset_dir());
         }
+        f << "[]\n";      // an empty file is reported as a parse error when it is read
     }
 }
 
